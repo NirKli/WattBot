@@ -9,7 +9,7 @@ pymongo==4.20.0
 ultralytics==8.4.212
 uvicorn==0.54.0
 python-multipart==0.0.32
-opencv-python-headless==5.0.0.93
+opencv-python-headless==5.1.0.95
 pytest==9.1.1
 pytest-asyncio==1.4.0
 httpx==0.28.1
