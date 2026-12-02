@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { API_URL } from '../../config';
 import type { MonthlyConsumption } from './types';
+import { getCurrencySymbol } from '../../currency';
 
 export function useImageUpload() {
     const [file, setFile] = useState<File | null>(null);
@@ -14,6 +15,7 @@ export function useImageUpload() {
     const [showFinalErrorDialog, setShowFinalErrorDialog] = useState(false);
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
     const [showErrorAlert, setShowErrorAlert] = useState(false);
+    const [readingToReview, setReadingToReview] = useState<MonthlyConsumption | null>(null);
 
     useEffect(() => {
         const handleCurrencyChange = (e: Event) => {
@@ -112,6 +114,7 @@ export function useImageUpload() {
             setLastUpdateAt(new Date().toISOString());
             setFile(null);
             setPreviewUrl(null);
+            await reviewIfNeeded(response);
             fetchLatestReading();
         } catch (error) {
             console.error('Error uploading file:', error);
@@ -187,6 +190,7 @@ export function useImageUpload() {
             setLastUpdateAt(new Date().toISOString());
             setFile(null);
             setPreviewUrl(null);
+            await reviewIfNeeded(response);
             fetchLatestReading();
         } catch (error) {
             console.error('Error uploading cropped file:', error);
@@ -194,6 +198,44 @@ export function useImageUpload() {
         } finally {
             setIsUploading(false);
         }
+    };
+
+    const reviewIfNeeded = async (response: Response) => {
+        const saved: MonthlyConsumption | null = await response.json().catch(() => null);
+        if (saved?._id && saved.warnings && saved.warnings.length > 0) {
+            setReadingToReview(saved);
+        }
+    };
+
+    const handleReviewKeep = () => {
+        setReadingToReview(null);
+    };
+
+    const handleReviewSave = async (totalKwh: number) => {
+        if (!readingToReview?._id) return;
+        const { warnings: _warnings, ...reading } = readingToReview;
+        void _warnings;
+        const response = await fetch(`${API_URL}/monthly-consumption/${readingToReview._id}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ ...reading, total_kwh_consumed: totalKwh }),
+        });
+        if (!response.ok) {
+            throw new Error('Could not save the correction. Please try again.');
+        }
+        setReadingToReview(null);
+        fetchLatestReading();
+    };
+
+    const handleReviewDelete = async () => {
+        if (!readingToReview?._id) return;
+        const response = await fetch(`${API_URL}/monthly-consumption/${readingToReview._id}`, { method: 'DELETE' });
+        if (!response.ok) {
+            throw new Error('Could not delete the reading. Please try again.');
+        }
+        setReadingToReview(null);
+        setLastUpdateAt(null);
+        fetchLatestReading();
     };
 
     const handleCropDialogClose = () => {
@@ -259,16 +301,6 @@ export function useImageUpload() {
         }
     };
 
-    const getCurrencySymbol = (code: string): string => {
-        const symbols: { [key: string]: string } = {
-            USD: '$',
-            EUR: '€',
-            GBP: '£',
-            ILS: '₪'
-        };
-        return symbols[code] || code;
-    };
-
     return {
         file,
         previewUrl,
@@ -294,6 +326,11 @@ export function useImageUpload() {
         errorMessage,
         showErrorAlert,
         handleErrorAlertClose,
+        // Reading review
+        readingToReview,
+        handleReviewKeep,
+        handleReviewSave,
+        handleReviewDelete,
         setFile,
         setPreviewUrl,
     };

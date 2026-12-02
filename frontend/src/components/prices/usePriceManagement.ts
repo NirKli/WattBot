@@ -2,6 +2,7 @@ import {useState, useEffect} from 'react';
 import axios from 'axios';
 import {API_URL} from '../../config';
 import type {ElectricityPrice, SortConfig} from './types';
+import { getCurrencySymbol } from '../../currency';
 
 export function usePriceManagement() {
     const [prices, setPrices] = useState<ElectricityPrice[]>([]);
@@ -128,21 +129,6 @@ export function usePriceManagement() {
             date: new Date().toISOString().split('T')[0],
             is_default: false
         });
-    };
-
-    const getCurrencySymbol = (currencyCode: string): string => {
-        const symbols: { [key: string]: string } = {
-            'USD': '$',
-            'EUR': '€',
-            'GBP': '£',
-            'ILS': '₪',
-            'JPY': '¥',
-            'CNY': '¥',
-            'INR': '₹',
-            'BTC': '₿'
-        };
-
-        return symbols[currencyCode] || currencyCode;
     };
 
     const formatDate = (dateString: string): string => {

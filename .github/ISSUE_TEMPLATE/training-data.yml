@@ -1,0 +1,51 @@
+name: "🧠 Share training data"
+description: "Send the meter photos WattBot misread (and you corrected) to help improve the model"
+title: "[Training data]: "
+labels: ["training-data"]
+assignees: []
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        👋 Thanks for helping WattBot read more meters correctly!
+
+        **How to get the ZIP:** in WattBot open **Consumption History → Export → Help improve WattBot…** and click **Download ZIP**.
+        It only contains readings you corrected — the meter photos and the numbers you fixed them to.
+
+        The maintainers retrain the model with your photos and ship it in a future release, so you get the improvement
+        with your normal WattBot update.
+
+  - type: textarea
+    id: zip
+    attributes:
+      label: Training data ZIP
+      description: Drag and drop `wattbot_training_data.zip` here (max 25 MB — if it's bigger, split it into a few issues).
+      placeholder: Drop the ZIP file here
+    validations:
+      required: true
+
+  - type: input
+    id: meter
+    attributes:
+      label: Meter model (optional)
+      description: The brand/model printed on your meter, if you know it.
+      placeholder: "e.g. Landis+Gyr E350"
+    validations:
+      required: false
+
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else? (optional)
+      description: e.g. "it always confuses 1 and 7", or anything special about your meter's display.
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: consent
+    attributes:
+      label: Permission
+      options:
+        - label: I understand these photos will be public, and I agree to them being used to train the WattBot model.
+          required: true

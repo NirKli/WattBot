@@ -6,8 +6,10 @@ from starlette.datastructures import UploadFile
 from ultralytics import YOLO
 
 from backend.services.crud import crud_files, crud_monthly_consumption
+from backend.services.exception.ResultIsAlreadyExistsException import ResultIsAlreadyExistsException
 from backend.services.exception.ResultIsNotFoundException import ResultIsNotFoundException
 from backend.services.model.MonthlyConsumption import MonthlyConsumption
+from backend.services.reading_checks import check_reading
 
 DETECT_FOLDER = "runs/obb/predict/"
 
@@ -47,7 +49,15 @@ class ProcessImage:
         try:
             output = float(output)
         except ValueError:
+            cleanup(temp_file_path, DETECT_FOLDER)
             raise ResultIsNotFoundException()
+
+        previous_totals = crud_monthly_consumption.get_previous_totals_from_db()
+        if previous_totals and previous_totals[-1] == output:
+            # Same photo / same reading uploaded twice: reject before storing any files.
+            cleanup(temp_file_path, DETECT_FOLDER)
+            raise ResultIsAlreadyExistsException()
+        warnings = check_reading(output, conf_arry, previous_totals)
 
         print("Predicted Number:", float(output))
         print("Digits with Confidence:", with_conf)
@@ -73,7 +83,9 @@ class ProcessImage:
 
         cleanup(temp_file_path, DETECT_FOLDER)
 
-        return crud_monthly_consumption.get_monthly_consumption_from_db(monthly_consumption_id)
+        saved = crud_monthly_consumption.get_monthly_consumption_from_db(monthly_consumption_id)
+        saved.warnings = warnings
+        return saved
 
 
 def extract_file_name_type(file_name):

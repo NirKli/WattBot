@@ -5,6 +5,7 @@ import UploadForm from './UploadForm';
 import LatestReading from './LatestReading';
 import CropImageDialog from './CropImageDialog';
 import UploadFailedDialog from './UploadFailedDialog';
+import ReadingReviewDialog from './ReadingReviewDialog';
 
 export default function ImageUpload() {
     const {
@@ -29,6 +30,10 @@ export default function ImageUpload() {
         errorMessage,
         showErrorAlert,
         handleErrorAlertClose,
+        readingToReview,
+        handleReviewKeep,
+        handleReviewSave,
+        handleReviewDelete,
         setFile,
         setPreviewUrl
     } = useImageUpload();
@@ -53,6 +58,17 @@ export default function ImageUpload() {
                 onClose={handleFinalErrorDialogClose}
             />
             
+            {/* Review a reading the backend flagged as suspicious */}
+            {readingToReview && (
+                <ReadingReviewDialog
+                    key={readingToReview._id}
+                    reading={readingToReview}
+                    onKeep={handleReviewKeep}
+                    onSave={handleReviewSave}
+                    onDelete={handleReviewDelete}
+                />
+            )}
+
             {/* Error Alert Snackbar */}
             <Snackbar
                 open={showErrorAlert}

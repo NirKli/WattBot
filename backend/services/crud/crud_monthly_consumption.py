@@ -2,7 +2,6 @@ from datetime import datetime
 
 import pymongo
 from bson.objectid import ObjectId
-from torch.fft import ifft
 
 from backend.services.crud.crud_settings import get_setting_from_db
 from backend.services.db_client import get_db, get_fs_bucket
@@ -52,6 +51,13 @@ def get_monthly_consumption_from_db(monthly_consumption_id):
         )
     else:
         raise NoObjectHasFoundException()
+
+
+def get_previous_totals_from_db() -> list[float]:
+    """All recorded meter totals, oldest reading first."""
+    collection = get_db()["monthly_consumptions"]
+    docs = collection.find({}, {"total_kwh_consumed": 1}).sort("date", pymongo.ASCENDING)
+    return [doc["total_kwh_consumed"] for doc in docs]
 
 
 def get_latest_monthly_consumption_from_db():
@@ -156,9 +162,12 @@ def calculate_price_from_current_consumption_from_last_month(current_total_kwh_c
     price_per_kwh = price_doc["price"]
 
     if last_month_doc is not None:
-        if last_month_doc["total_kwh_consumed"] >= current_total_kwh_consumed:
+        if last_month_doc["total_kwh_consumed"] == current_total_kwh_consumed:
             raise ResultIsAlreadyExistsException(
                 "Monthly consumption for this month already exists. Please check the history.")
+        if last_month_doc["total_kwh_consumed"] > current_total_kwh_consumed:
+            # Almost certainly a misread; saved with a warning so the user can correct it.
+            return 0.0
         kwh_diff = current_total_kwh_consumed - last_month_doc["total_kwh_consumed"]
     else:
         kwh_diff = current_total_kwh_consumed

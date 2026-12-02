@@ -43,6 +43,7 @@ class MonthlyConsumption(BaseModel):
     file_label_name: object
     conf_array: list[dict]
     score: float
+    warnings: list[dict] = []
 
     class ConfigDict:
         arbitrary_types_allowed = True

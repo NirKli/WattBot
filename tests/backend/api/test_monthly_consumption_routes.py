@@ -202,3 +202,27 @@ async def test_raises_404_when_monthly_consumption_not_found_update(mock_get):
         await get_monthly_consumption("invalid_id")
     assert exc.value.status_code == 404
     assert exc.value.detail == "No object found with the given ID."
+
+@pytest.mark.asyncio
+@patch("backend.api.monthly_consumption_routes.build_training_zip", return_value=(b"PK", 3))
+async def test_export_training_data(mock_build):
+    response = await monthly_consumption_routes.export_training_data(scope="corrected")
+    assert response.body == b"PK"
+    assert response.media_type == "application/zip"
+    assert "wattbot_training_data.zip" in response.headers["content-disposition"]
+    mock_build.assert_called_once_with("corrected")
+
+
+@pytest.mark.asyncio
+@patch("backend.api.monthly_consumption_routes.build_training_zip", return_value=(b"PK", 0))
+async def test_export_training_data_404_when_nothing_corrected(_mock_build):
+    with pytest.raises(HTTPException) as exc:
+        await monthly_consumption_routes.export_training_data(scope="corrected")
+    assert exc.value.status_code == 404
+
+
+@pytest.mark.asyncio
+@patch("backend.api.monthly_consumption_routes.training_data_summary",
+       return_value={"corrected": 3, "ready": 2, "needs_annotation": 1})
+async def test_get_training_data_summary(_mock):
+    assert (await monthly_consumption_routes.get_training_data_summary())["corrected"] == 3

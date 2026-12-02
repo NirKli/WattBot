@@ -318,3 +318,44 @@ def test_calculate_price_raises_when_no_price_set(mock_mc_get_db, mock_settings_
 
     with pytest.raises(NoObjectHasFoundException):
         calculate_price_from_current_consumption_from_last_month(50)
+
+
+def _price_db(mock_mc_get_db, mock_settings_get_db, previous_kwh):
+    from datetime import datetime
+    mock_settings_get_db.return_value["settings"].find_one.return_value = {
+        "currency": "usd", "debug_mode": False, "dark_mode_preference": "auto", "calculate_price": True,
+        "created_at": datetime.now(), "updated_at": datetime.now()
+    }
+    monthly, prices = MagicMock(), MagicMock()
+    monthly.find_one.return_value = {"total_kwh_consumed": previous_kwh}
+    prices.find_one.return_value = {"price": 0.5}
+    mock_mc_get_db.return_value.__getitem__.side_effect = lambda name: {
+        "monthly_consumptions": monthly, "electricity-prices": prices}[name]
+
+
+@patch("backend.services.crud.crud_settings.get_db")
+@patch("backend.services.crud.crud_monthly_consumption.get_db")
+def test_calculate_price_lower_reading_is_saved_with_zero_price(mock_mc_get_db, mock_settings_get_db):
+    from backend.services.crud.crud_monthly_consumption import calculate_price_from_current_consumption_from_last_month
+    _price_db(mock_mc_get_db, mock_settings_get_db, previous_kwh=100)
+    assert calculate_price_from_current_consumption_from_last_month(90) == 0.0
+
+
+@patch("backend.services.crud.crud_settings.get_db")
+@patch("backend.services.crud.crud_monthly_consumption.get_db")
+def test_calculate_price_same_reading_is_a_duplicate(mock_mc_get_db, mock_settings_get_db):
+    from backend.services.crud.crud_monthly_consumption import calculate_price_from_current_consumption_from_last_month
+    from backend.services.exception.ResultIsAlreadyExistsException import ResultIsAlreadyExistsException
+    _price_db(mock_mc_get_db, mock_settings_get_db, previous_kwh=100)
+    with pytest.raises(ResultIsAlreadyExistsException):
+        calculate_price_from_current_consumption_from_last_month(100)
+
+
+@patch("backend.services.crud.crud_monthly_consumption.get_db")
+def test_get_previous_totals_from_db_oldest_first(mock_get_db):
+    from backend.services.crud.crud_monthly_consumption import get_previous_totals_from_db
+    import pymongo
+    find = mock_get_db.return_value["monthly_consumptions"].find
+    find.return_value.sort.return_value = [{"total_kwh_consumed": 100}, {"total_kwh_consumed": 150}]
+    assert get_previous_totals_from_db() == [100, 150]
+    find.return_value.sort.assert_called_once_with("date", pymongo.ASCENDING)

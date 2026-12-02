@@ -2,6 +2,7 @@ import {useEffect, useState} from 'react';
 import axios from 'axios';
 import {API_URL} from '../../config';
 import type {ConsumptionStats, ImageTab, MonthlyConsumption, YearlyTotal} from './types';
+import { getCurrencySymbol } from '../../currency';
 
 export function useConsumptionHistory() {
     const [readings, setReadings] = useState<MonthlyConsumption[]>([]);
@@ -171,20 +172,6 @@ export function useConsumptionHistory() {
     const getFileUrl = (fileId: string | undefined): string => {
         if (!fileId) return '';
         return `${API_URL}/monthly-consumption/file/${fileId}`;
-    };
-
-    const getCurrencySymbol = (currencyCode: string): string => {
-        const symbols: Record<string, string> = {
-            USD: '$',
-            EUR: '€',
-            GBP: '£',
-            ILS: '₪',
-            JPY: '¥',
-            CNY: '¥',
-            INR: '₹',
-            BTC: '₿'
-        };
-        return symbols[currencyCode] || currencyCode;
     };
 
     const formatDate = (dateString: string | null | undefined): string => {
@@ -411,6 +398,29 @@ export function useConsumptionHistory() {
         }
     };
 
+    const handleExportTrainingData = async (): Promise<string | null> => {
+        try {
+            const response = await axios.get(`${API_URL}/monthly-consumptions/training-data`, {
+                responseType: 'blob'
+            });
+            const url = window.URL.createObjectURL(new Blob([response.data], { type: 'application/zip' }));
+            const link = document.createElement('a');
+            link.href = url;
+            link.setAttribute('download', 'wattbot_training_data.zip');
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            window.URL.revokeObjectURL(url);
+            return null;
+        } catch (err) {
+            console.error('Training data export error:', err);
+            if (axios.isAxiosError(err) && err.response?.status === 404) {
+                return 'No corrected readings yet. When the model misreads your meter, fix the reading and it will be included here.';
+            }
+            return 'Failed to export training data. Please try again.';
+        }
+    };
+
     return {
         readings,
         loading,
@@ -444,6 +454,7 @@ export function useConsumptionHistory() {
         yearlyTotals,
         isDeleteDialogOpen: !!deleteConfirmId,
         deleteReadingId: deleteConfirmId,
-        handleExport
+        handleExport,
+        handleExportTrainingData
     };
 } 

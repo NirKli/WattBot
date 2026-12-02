@@ -7,7 +7,7 @@ from pydantic import BaseModel
 
 class Settings(BaseModel):
     _id: Optional[int] = 1
-    currency: Optional[str] = "usd"
+    currency: Optional[str] = "USD"
     dark_mode_preference: Optional[Literal['auto', 'on', 'off']] = 'auto'
     debug_mode: Optional[bool] = False
     calculate_price: Optional[bool] = True

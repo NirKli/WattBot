@@ -8,6 +8,7 @@ from backend.services.exception import ResultIsNotFoundException
 from backend.services.exception.NoObjectHasFoundException import NoObjectHasFoundException
 from backend.services.exception.ResultIsAlreadyExistsException import ResultIsAlreadyExistsException
 from backend.services.export_monthly_consumption import build_csv_bytes, build_xlsx_bytes, build_pdf_bytes
+from backend.services.export_training_data import build_training_zip, training_data_summary
 from backend.services.model.MonthlyConsumption import MonthlyConsumption
 from backend.services.process_image import ProcessImage
 
@@ -106,4 +107,23 @@ async def export_monthly_consumptions(file_format: str = Query("csv", pattern="^
         content=data,
         media_type=media_type,
         headers={"Content-Disposition": f"attachment; filename={filename}"},
+    )
+
+
+@router.get("/monthly-consumptions/training-data/summary")
+async def get_training_data_summary():
+    return training_data_summary()
+
+
+@router.get("/monthly-consumptions/training-data")
+async def export_training_data(scope: str = Query("corrected", pattern="^(corrected|all)$")):
+    data, exported = build_training_zip(scope)
+    if exported == 0:
+        raise HTTPException(status_code=404,
+                            detail="No corrected readings yet. When the model misreads your meter, fix the reading "
+                                   "and it will be included in the training data export.")
+    return Response(
+        content=data,
+        media_type="application/zip",
+        headers={"Content-Disposition": "attachment; filename=wattbot_training_data.zip"},
     )

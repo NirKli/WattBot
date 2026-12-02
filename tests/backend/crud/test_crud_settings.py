@@ -49,7 +49,7 @@ def test_creates_default_setting_when_none_exists(mock_get_db):
     mock_collection.find_one.return_value = None
     mock_collection.insert_one.return_value.inserted_id = ObjectId()
     result = get_setting_from_db()
-    assert result.currency == "usd"
+    assert result.currency == "USD"
     assert result.dark_mode_preference == "auto"
 
 

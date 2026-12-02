@@ -36,7 +36,7 @@ def get_setting_from_db():
     elif result is None:
         settings = Settings(
             _id=1,
-            currency="usd",
+            currency="USD",
             dark_mode_preference="auto",
             debug_mode=False,
             calculate_price=True,

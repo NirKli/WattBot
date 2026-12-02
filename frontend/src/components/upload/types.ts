@@ -1,4 +1,11 @@
+export interface ReadingWarning {
+    code: 'low_confidence' | 'lower_than_previous' | 'digit_count_changed' | 'usage_spike' | string;
+    message: string;
+    digits?: number[];
+}
+
 export interface MonthlyConsumption {
+    _id?: string;
     modified_date: string;
     date: string;
     total_kwh_consumed: number;
@@ -9,6 +16,14 @@ export interface MonthlyConsumption {
     file_label_name: string | null;
     conf_array?: Record<string, unknown>[];
     score?: number;
+    warnings?: ReadingWarning[];
+}
+
+export interface ReadingReviewDialogProps {
+    reading: MonthlyConsumption;
+    onKeep: () => void;
+    onSave: (totalKwh: number) => Promise<void>;
+    onDelete: () => Promise<void>;
 }
 
 export interface UploadPreviewProps {

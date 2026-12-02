@@ -2,7 +2,18 @@
 
 ## [Unreleased]
 
+### Features
+
+- feat: flag suspicious readings right after upload — low-confidence digits, a reading lower than the previous one, a changed digit count, or usage far above the recent average — and open a review dialog showing the detected digits so the user can keep, correct, or delete & retake the reading
+- feat: "Help improve WattBot" (History → Export): a guided two-step dialog to download corrected readings as a ready-to-train YOLO OBB dataset and share it through a new GitHub issue form (`.github/ISSUE_TEMPLATE/training-data.yml`); readings where the model found the wrong number of digits go to `needs_annotation/`. API: `GET /monthly-consumptions/training-data` and `GET /monthly-consumptions/training-data/summary`
+- docs: README sections on checking/correcting readings and sharing training data; maintainer guide `docs/retraining.md`
+
 ### Improvements and bug fixes
+
+- backend: a reading lower than the previous one is now saved (price `0`, flagged for review) instead of being rejected with a misleading "reading for this month already exists" 409; only an identical reading is treated as a duplicate
+- backend: duplicate uploads are rejected before the images are stored in GridFS, so they no longer leave orphaned files
+- backend: remove stray `from torch.fft import ifft` import from `crud_monthly_consumption.py`
+- fix: prices showed the raw code "usd" instead of "$" on fresh installs — the default currency is now `USD`, and the frontend's three duplicated currency-symbol helpers are replaced by one case-insensitive `currency.ts`
 
 #### Build, Dependencies, GitHub Actions
 

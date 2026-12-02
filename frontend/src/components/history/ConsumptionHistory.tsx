@@ -1,5 +1,6 @@
 import {useState, Fragment} from 'react';
 import {Box, Container, useMediaQuery, useTheme, ToggleButton, ToggleButtonGroup} from '@mui/material';
+import ImproveModelDialog from './ImproveModelDialog';
 import {useConsumptionHistory} from './useConsumptionHistory';
 import ConsumptionStats from './ConsumptionStats';
 import ReadingCard from './ReadingCard';
@@ -25,6 +26,7 @@ import ViewListIcon from '@mui/icons-material/ViewList';
 import DownloadIcon from '@mui/icons-material/Download';
 import Button from '@mui/material/Button';
 import Tooltip from '@mui/material/Tooltip';
+import Divider from '@mui/material/Divider';
 
 export default function ConsumptionHistory() {
     const theme = useTheme();
@@ -36,6 +38,7 @@ export default function ConsumptionHistory() {
     const [actionMenuId, setActionMenuId] = useState<string | null>(null);
     const [viewMode, setViewMode] = useState<ViewMode>('monthly');
     const [exportMenuAnchor, setExportMenuAnchor] = useState<null | HTMLElement>(null);
+    const [improveDialogOpen, setImproveDialogOpen] = useState(false);
 
     const {
         readings,
@@ -54,6 +57,7 @@ export default function ConsumptionHistory() {
         handleEditCancel,
         editingId,
         handleExport,
+        handleExportTrainingData,
     } = useConsumptionHistory();
 
     // Find the reading being edited or deleted
@@ -167,7 +171,16 @@ export default function ConsumptionHistory() {
                     <MenuItem onClick={() => handleExportClick('pdf')}>
                         Export as PDF
                     </MenuItem>
+                    <Divider />
+                    <MenuItem onClick={() => { handleExportMenuClose(); setImproveDialogOpen(true); }}>
+                        Help improve WattBot…
+                    </MenuItem>
                 </Menu>
+                <ImproveModelDialog
+                    open={improveDialogOpen}
+                    onClose={() => setImproveDialogOpen(false)}
+                    onDownload={handleExportTrainingData}
+                />
             </Box>
 
             {viewMode === 'yearly' ? (

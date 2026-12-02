@@ -24,6 +24,8 @@ price tracking.
 - 🔍 Detect digital readings using a trained YOLO model
 - 🌙 Dark mode support
 - 💰 Track electricity prices and consumption history
+- ⚠️ Flags suspicious readings (uncertain digits, meter going backwards, usage spikes) so you can fix them on the spot
+- 🧠 Share your corrected readings in two clicks to help the model read meters like yours
 - 🛠 Built with FastAPI (Python) and React + Material UI
 - 🐳 Easy deployment via Docker
 
@@ -67,8 +69,43 @@ If you're deploying on a remote server, replace `localhost` with your server's I
 
 ## ⚠️ Model Accuracy Note
 
-The YOLO model was trained on a limited dataset of real electricity meters. If your meter's layout or font style is significantly different, the reading might be misinterpreted.  
-If you encounter inaccuracies and want to improve precision for your meter type, feel free to [open an issue](https://github.com/NirKli/WattBot/issues) contributions are welcome!
+The YOLO model was trained on a limited dataset of real electricity meters. If your meter's layout or font style is significantly different, the reading might be misinterpreted.
+WattBot helps you catch those mistakes, and you can help fix them for everyone. See below.
+
+## ✅ Checking and correcting readings
+
+After every upload, WattBot checks the result and opens a **"Please check this reading"** window when something looks off:
+
+| Warning | What it means |
+|---|---|
+| The model wasn't sure about some digits | Those digits are highlighted. Compare them with your meter. |
+| Lower than your previous reading | A meter can't go backwards, so a digit was almost certainly misread. |
+| Different number of digits than last time | A digit was probably missed or added. |
+| Usage is several times your recent average | Either an unusual month, or a misread. Worth a quick look. |
+
+In that window you can:
+- **Keep as is**: the reading was right.
+- **Save correction**: type the number your meter actually shows.
+- **Delete & retake**: remove it and upload a clearer photo.
+
+You can also fix any reading later from **Consumption History → ✏️ Edit**.
+
+## 🧠 Help improve the model
+
+Every reading you correct becomes an example the model can learn from. Sharing them takes two clicks and no technical
+knowledge:
+
+1. In WattBot, open **Consumption History → Export → Help improve WattBot…**
+2. Click **Download ZIP**, then **Open the sharing form**, drag the ZIP into the form and submit it
+   (you'll need a free GitHub account).
+
+That's all. The maintainers retrain the model with the shared photos, and the improved model ships in a future
+WattBot release. You get it with your normal update (`docker compose pull && docker compose up -d`).
+
+**What's in the ZIP:** only the meter photos you corrected, plus the numbers you corrected them to. Shared photos are
+public, so make sure they show nothing but the meter.
+
+Maintainers: see [docs/retraining.md](docs/retraining.md) for how to turn shared ZIPs into a new model.
 
 ---
 
