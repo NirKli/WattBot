@@ -13,6 +13,7 @@
 - backend: a reading lower than the previous one is now saved (price `0`, flagged for review) instead of being rejected with a misleading "reading for this month already exists" 409; only an identical reading is treated as a duplicate
 - backend: duplicate uploads are rejected before the images are stored in GridFS, so they no longer leave orphaned files
 - backend: remove stray `from torch.fft import ifft` import from `crud_monthly_consumption.py`
+- fix: Settings showed "Update available" for any version different from the latest release, so dev and `:edge` builds (e.g. `1.4.1-dev`) were told to "update" to the older `1.4.0`; versions are now compared properly (`1.4.1-dev` > `1.4.0`, < `1.4.1`), the notice links to the release page, and the debug `console.log`s are removed
 - fix: prices showed the raw code "usd" instead of "$" on fresh installs — the default currency is now `USD`, and the frontend's three duplicated currency-symbol helpers are replaced by one case-insensitive `currency.ts`
 
 #### Build, Dependencies, GitHub Actions

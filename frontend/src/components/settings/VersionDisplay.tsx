@@ -1,52 +1,47 @@
-import {Box, Typography} from '@mui/material';
+import {Box, Link, Typography} from '@mui/material';
 import {useEffect, useState} from 'react';
 import axios from 'axios';
+import {isNewerVersion} from '../../version';
 
-interface VersionInfo {
-    current: string;
-    latest?: string;
+interface LatestRelease {
+    version: string;
+    url: string;
 }
+
+const RELEASES_API = 'https://api.github.com/repos/NirKli/WattBot/releases/latest';
 
 export default function VersionDisplay() {
     const currentVersion = import.meta.env.VITE_APP_VERSION || '1.0.0';
-    console.log('Current version from env:', currentVersion);
-
-    const [versionInfo, setVersionInfo] = useState<VersionInfo>({
-        current: currentVersion
-    });
+    const [update, setUpdate] = useState<LatestRelease | null>(null);
 
     useEffect(() => {
-        const checkForUpdates = async () => {
-            try {
-                const response = await axios.get('https://api.github.com/repos/NirKli/WattBot/releases/latest');
-                const latestVersion = response.data.tag_name.replace('v', '');
-                console.log('Latest version from GitHub:', latestVersion);
-                if (latestVersion !== currentVersion) {
-                    setVersionInfo(prev => ({...prev, latest: latestVersion}));
+        let cancelled = false;
+        axios.get(RELEASES_API)
+            .then(response => {
+                const latest = String(response.data.tag_name ?? '').replace(/^v/i, '');
+                if (!cancelled && isNewerVersion(latest, currentVersion)) {
+                    setUpdate({version: latest, url: response.data.html_url});
                 }
-            } catch (error) {
-                console.error('Failed to check for updates:', error);
-            }
-        };
-
-        checkForUpdates();
+            })
+            .catch(() => {
+                // Offline or rate-limited by GitHub: just don't show an update notice.
+            });
+        return () => { cancelled = true; };
     }, [currentVersion]);
 
     return (
         <Box sx={{mt: 4, textAlign: 'center', color: 'text.secondary'}}>
             <Typography variant="body2" sx={{mb: 0.5}}>
-                Version: {versionInfo.current}
-                {versionInfo.latest && (
-                    <Typography
-                        component="span"
-                        sx={{
-                            ml: 1,
-                            color: 'warning.main',
-                            fontWeight: 'bold'
-                        }}
+                Version: {currentVersion}
+                {update && (
+                    <Link
+                        href={update.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        sx={{ml: 1, color: 'warning.main', fontWeight: 'bold'}}
                     >
-                        (Update available: {versionInfo.latest})
-                    </Typography>
+                        (Update available: {update.version})
+                    </Link>
                 )}
             </Typography>
             <Typography variant="body2">
@@ -61,4 +56,4 @@ export default function VersionDisplay() {
             </Typography>
         </Box>
     );
-} 
+}
