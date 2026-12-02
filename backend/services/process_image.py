@@ -3,11 +3,10 @@ import shutil
 from datetime import datetime
 
 from starlette.datastructures import UploadFile
-from ultralytics import YOLO
-
 from backend.services.crud import crud_files, crud_monthly_consumption
 from backend.services.exception.ResultIsAlreadyExistsException import ResultIsAlreadyExistsException
 from backend.services.exception.ResultIsNotFoundException import ResultIsNotFoundException
+from backend.services.meter_model import get_model
 from backend.services.model.MonthlyConsumption import MonthlyConsumption
 from backend.services.reading_checks import check_reading
 
@@ -16,7 +15,7 @@ DETECT_FOLDER = "runs/obb/predict/"
 
 class ProcessImage:
     def __init__(self):
-        self.model = YOLO("models/best.pt")
+        self.model = get_model()
 
     def process_image(self, file: UploadFile):
         cleanup("", DETECT_FOLDER)
@@ -24,15 +23,8 @@ class ProcessImage:
         with open(temp_file_path, "wb") as temp_file:
             shutil.copyfileobj(file.file, temp_file)
 
-        results = self.model(temp_file_path, save=True, rect=True, save_txt=True, imgsz=1280, conf=0.5)
-
-        detections = []
-        for box in results[0].obb:
-            cls = int(box.cls.item())
-            conf = float(box.conf.item())
-            label = self.model.names[cls]
-            x_center = box.xywhr[0][0].item()
-            detections.append((x_center, label, conf))
+        detections = [(d.x_center, d.name, d.conf)
+                      for d in self.model.predict(temp_file_path, save_dir=DETECT_FOLDER)]
 
         detections.sort(key=lambda x: x[0])
 

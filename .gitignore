@@ -185,3 +185,7 @@ runs/
 *.ini
 digits-detection/
 yolo*.pt
+
+# Generated from models/best.pt by scripts/export_onnx.py
+models/best.onnx
+models/best.json

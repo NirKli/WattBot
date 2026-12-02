@@ -6,6 +6,11 @@
 
 #### Build, Dependencies, GitHub Actions
 
+- build: shrink the backend Docker image from 2.04 GB to 404 MB (arm64) by dropping torch, torchvision and ultralytics from the runtime. The digit model is converted to ONNX during the image build (`scripts/export_onnx.py`) and run with OpenCV DNN (`backend/services/meter_model.py`, a NumPy port of ultralytics' OBB pre/post-processing). Same readings on all 57 stored meter photos, label files within 0.004 px; inference ~3x faster on a Raspberry Pi 5 (6.6 s -> 1.9 s per photo) and startup no longer imports torch
+- build: the runtime image no longer needs apt packages (`libgl1`, `libxcb1`, `libglib2.0-0`), installs into a pip-less venv without `.pyc` files and strips bundled `tests/`
+- build(deps): split requirements — `requirements.txt` (runtime), `requirements-dev.txt` (+ test tools; CI uses it), `requirements-model.txt` (training, augmentation and ONNX export: torch, ultralytics, onnx, albumentations; Python 3.14)
+- ci: give the backend and frontend Docker builds separate GitHub Actions cache scopes, so a release no longer overwrites one image's build cache with the other's
+
 
 ## [1.5.0] - 02-12-2026
 

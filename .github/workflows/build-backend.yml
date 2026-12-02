@@ -8,6 +8,10 @@ on:
     paths:
       - 'backend/**'
       - 'requirements.txt'
+      - 'requirements-dev.txt'
+      - 'requirements-model.txt'
+      - 'scripts/export_onnx.py'
+      - 'models/**'
       - '.github/workflows/build-backend.yml'
       - 'Dockerfile'
       - 'tests/backend/**'
@@ -36,7 +40,7 @@ jobs:
       - name: Install backend dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements.txt
+          pip install -r requirements-dev.txt
 
       - name: Run backend tests
         working-directory: ${{ github.workspace }}
@@ -76,5 +80,5 @@ jobs:
           platforms: linux/arm64,linux/amd64
           push: true
           tags: ${{ env.IMAGE }}:${{ steps.docker_tag.outputs.tag }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          cache-from: type=gha,scope=backend
+          cache-to: type=gha,mode=max,scope=backend

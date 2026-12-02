@@ -19,7 +19,6 @@ from backend.services.crud.crud_files import get_file_from_db
 from backend.services.db_client import get_db
 from backend.services.reading_checks import predicted_text
 
-MODEL_PATH = "models/best.pt"
 NEW_ISSUE_URL = "https://github.com/NirKli/WattBot/issues/new?template=training-data.yml"
 
 ZIP_README = f"""WattBot training data
@@ -44,8 +43,8 @@ For maintainers: see docs/retraining.md in the WattBot repository.
 
 
 def load_class_names() -> dict[int, str]:
-    from ultralytics import YOLO
-    return dict(YOLO(MODEL_PATH).names)
+    from backend.services.meter_model import get_model
+    return dict(get_model().names)
 
 
 def format_like(value: float, template: str) -> str | None:

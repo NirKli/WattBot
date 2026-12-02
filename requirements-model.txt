@@ -1,0 +1,12 @@
+# Model tooling: training (scripts/train_model.py), augmentation (scripts/rotate_image.py)
+# and the ONNX export the Docker build runs (scripts/export_onnx.py). Not needed by the backend at runtime.
+# Use Python 3.14: onnx has no 3.15 wheel yet. For GPU training, install torch from the CUDA index instead.
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.15.0+cpu
+torchvision==0.29.2+cpu
+
+ultralytics==8.4.225
+onnx==1.23.2
+onnxslim==0.1.99
+onnxruntime==1.32.0
+albumentations==2.0.8

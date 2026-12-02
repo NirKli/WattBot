@@ -15,14 +15,12 @@ import cv2
 import numpy as np
 from bson import ObjectId
 from gridfs import GridFS
-from ultralytics import YOLO
 
 
 MIGRATION_ID = "20260217214100_backfill_new_fields"
 
 COLLECTION_NAME = "monthly_consumptions"
 BATCH_SIZE = 10
-MODEL_PATH = "models/best.pt"
 
 
 # =========================
@@ -42,7 +40,8 @@ def run(db):
 
     print(f"[Migration] Starting {MIGRATION_ID}")
 
-    model = YOLO(MODEL_PATH)
+    from backend.services.meter_model import get_model
+    model = get_model()
     last_id = migration.get("last_id")
 
     try:
@@ -191,17 +190,8 @@ def _decode_image(file_bytes):
 # =========================
 
 def _infer_conf_and_score(image, model):
-    results = model(image)
-
-    detections = []
-
-    for box in results[0].obb:
-        cls = int(box.cls.item())
-        conf = float(box.conf.item())
-        label = model.names[cls]
-        x_center = box.xywhr[0][0].item()
-
-        detections.append((x_center, label, conf))
+    # conf=0.25 is the ultralytics default this migration originally ran with
+    detections = [(d.x_center, d.name, d.conf) for d in model.predict(image, conf=0.25)]
 
     detections.sort(key=lambda x: x[0])
 

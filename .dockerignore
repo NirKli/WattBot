@@ -1,7 +1,10 @@
 frontend
-scripts
+scripts/*
+!scripts/export_onnx.py
 runs
 .github
 .idea
 .git
 __pycache__
+models/best.onnx
+models/best.json

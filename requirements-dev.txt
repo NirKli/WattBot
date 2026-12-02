@@ -1,0 +1,7 @@
+# Runtime + test tools (not installed in the Docker image)
+-r requirements.txt
+
+pytest==9.2.0
+pytest-asyncio==1.5.0
+httpx==0.29.0
+pytest-cov==7.1.0

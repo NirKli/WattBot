@@ -124,9 +124,11 @@ Make sure you have the following installed on your machine:
 Runs on [http://localhost:8000](http://localhost:8000)
 
 ```bash
-cd backend
 pip install -r requirements.txt
-uvicorn main:app --reload
+# once, and after every model change: convert models/best.pt to models/best.onnx
+# (separate Python 3.14 venv: pip install -r requirements-model.txt)
+python scripts/export_onnx.py
+uvicorn backend.main:app --reload
 ```
 
 Swagger UI available at: [http://localhost:8000/docs](http://localhost:8000/docs)

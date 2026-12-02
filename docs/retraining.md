@@ -60,6 +60,9 @@ comparable. (Optionally add a few new photos to `val/` too, if a new meter type 
 
 ## 4. Train
 
+Training needs the model tooling (Python 3.14): `pip install -r requirements-model.txt`. The backend itself no longer
+ships torch or ultralytics; it runs an ONNX export of `models/best.pt` with OpenCV.
+
 Full retrain (same settings as the shipped model):
 
 ```bash
@@ -88,8 +91,9 @@ should now read correctly).
 
 ## 6. Ship it
 
-1. Copy the new weights to `models/best.pt`.
+1. Copy the new weights to `models/best.pt`. The Docker build converts it to `models/best.onnx` (`scripts/export_onnx.py`);
+   run that script yourself only if you start the backend outside Docker.
 2. Add a `CHANGELOG.md` entry, e.g. `feat(model): retrain with N community photos (+X mAP50-95)`.
-3. Release as usual. The backend image bundles `models/`, so users get the new model with
+3. Release as usual. The backend image bundles the exported model, so users get the new model with
    `docker compose pull && docker compose up -d`.
 4. Thank the contributors and close their `training-data` issues.
