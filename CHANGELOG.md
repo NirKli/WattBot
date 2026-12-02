@@ -14,31 +14,36 @@
 - build(ci): bump python-version from `3.13` to `3.15` in `build-backend.yml` and `test-coverage.yml`
 - build(deps): bump torch from `2.12.1+cpu` to `2.15.0+cpu`
 - build(deps): bump torchvision from `0.27.1+cpu` to `0.29.2+cpu`
-- build(deps): bump fastapi from `0.138.0` to `0.141.1`
-- build(deps): bump uvicorn from `0.49.0` to `0.54.0`
-- build(deps): bump ultralytics from `8.4.75` to `8.4.212`
-- build(deps): bump pydantic from `2.13.4` to `2.14.3`
-- build(deps): bump pymongo from `4.17.0` to `4.20.0`
-- build(deps): bump opencv-python-headless from `4.13.0.92` to `5.0.0.93`
-- build(deps): bump numpy from `2.5.0` to `2.5.2`
-- build(deps): bump pandas from `3.0.3` to `3.0.6`
-- build(deps): bump reportlab from `5.0.0` to `5.0.1`
-- build(deps): bump pypdf from `6.14.2` to `6.21.4`
-- build(deps): bump @mui/material from `9.1.2` to `9.4.0` in `/frontend`
-- build(deps): bump @mui/icons-material from `9.1.1` to `9.4.0` in `/frontend`
-- build(deps): bump @types/react from `19.2.16` to `19.3.0` in `/frontend`
+- build(deps): bump fastapi from `0.138.0` to `0.165.0`
+- build(deps): bump uvicorn from `0.49.0` to `0.55.0`
+- build(deps): bump ultralytics from `8.4.75` to `8.4.225`
+- build(deps): bump pydantic from `2.13.4` to `2.14.4`
+- build(deps): bump pymongo from `4.17.0` to `4.20.2`
+- build(deps): bump opencv-python-headless from `4.13.0.92` to `5.1.0.95`
+- build(deps): bump numpy from `2.5.0` to `2.5.5`
+- build(deps): bump pandas from `3.0.3` to `3.1.2`
+- build(deps): bump reportlab from `5.0.0` to `5.1.3`
+- build(deps): bump pypdf from `6.14.2` to `7.2.0`
+- build(deps): bump python-multipart from `0.0.32` to `0.0.34`
+- build(deps): bump httpx from `0.28.1` to `0.29.0`
+- build(deps): bump pytest from `9.1.1` to `9.2.0`
+- build(deps): bump pytest-asyncio from `1.4.0` to `1.5.0`
+- build(deps): bump @mui/material from `9.1.2` to `9.6.0` in `/frontend`
+- build(deps): bump @mui/icons-material from `9.1.1` to `9.6.0` in `/frontend`
+- build(deps): bump @types/react from `19.2.16` to `19.3.3` in `/frontend`
 - build(deps): bump @types/react-dom from `19.2.3` to `19.3.0` in `/frontend`
-- build(deps): bump @vitejs/plugin-react from `6.0.3` to `6.1.1` in `/frontend`
+- build(deps): bump @vitejs/plugin-react from `6.0.3` to `6.3.0` in `/frontend`
 - build(deps): bump react from `19.2.7` to `19.3.1` in `/frontend`
 - build(deps): bump react-dom from `19.2.7` to `19.3.1` in `/frontend`
-- build(deps): bump react-easy-crop from `6.0.2` to `6.2.3` in `/frontend`
-- build(deps): bump axios from `1.18.1` to `1.20.0` in `/frontend`
-- build(deps): bump vite from `8.1.0` to `8.3.6` in `/frontend`
-- build(deps): bump eslint from `10.4.1` to `10.14.0` in `/frontend`
-- build(deps): bump globals from `17.7.0` to `17.12.0` in `/frontend`
-- build(deps): bump typescript-eslint from `8.62.0` to `8.72.1` in `/frontend`
-- build(deps): bump eslint-plugin-react-refresh from `0.5.3` to `0.5.6` in `/frontend`
-- build(deps): bump transitive `minimatch` from `10.2.5` to `11.0.5` in `/frontend`
+- build(deps): bump react-easy-crop from `6.0.2` to `6.2.5` in `/frontend`
+- build(deps): bump axios from `1.18.1` to `1.21.1` in `/frontend`
+- build(deps): bump vite from `8.1.0` to `8.4.1` in `/frontend`
+- build(deps): bump eslint from `10.4.1` to `10.16.0` in `/frontend`
+- build(deps): bump globals from `17.7.0` to `17.15.0` in `/frontend`
+- build(deps): bump typescript-eslint from `8.62.0` to `8.74.0` in `/frontend`
+- build(deps): bump eslint-plugin-react-refresh from `0.5.3` to `0.5.8` in `/frontend`
+- build(deps): bump transitive `minimatch` from `10.2.5` to `11.0.10` in `/frontend` (fixes GHSA-cf2h-pxjq-68xw, GHSA-c859-jr93-m5j4, GHSA-hqmv-qgp3-jx75)
+- build(deps): bump transitive `cross-spawn` from `7.0.6` to `7.1.2` in `/frontend` (fixes GHSA-ghv9-86vm-4v8m)
 - build(deps): bump transitive `browserslist` from `4.28.4` to `4.28.9` in `/frontend`
 - build(deps): bump transitive `brace-expansion` from `5.0.6` to `5.0.12` in `/frontend`
 - build(deps): bump transitive `follow-redirects` from `1.16.0` to `1.16.2` in `/frontend`
