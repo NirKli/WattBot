@@ -34,8 +34,8 @@ price tracking.
 ## 🧠 Tech Stack
 
 - **Frontend:** React, Material UI, TypeScript
-- **Backend:** FastAPI, Python 3.13, Uvicorn, Pydantic
-- **Machine Learning:** YOLOv26s-obb (custom-trained on real electricity meter data)
+- **Backend:** FastAPI, Python 3.15, Uvicorn, Pydantic
+- **Machine Learning:** YOLO26s-obb (custom-trained on real electricity meter data)
 - **Database:** MongoDB
 - **Containerization:** Docker, Docker Compose
 - **CI/CD:** GitHub Actions
@@ -115,8 +115,8 @@ Maintainers: see [docs/retraining.md](docs/retraining.md) for how to turn shared
 
 Make sure you have the following installed on your machine:
 
-- [Python 3.11+](https://www.python.org/downloads/)
-- [Node.js 18+](https://nodejs.org/)
+- [Python 3.13+](https://www.python.org/downloads/) (the Docker image and CI use 3.15)
+- [Node.js 20.19+](https://nodejs.org/)
 - [Docker](https://www.docker.com/) & [Docker Compose](https://docs.docker.com/compose/)
 
 ### 🧠 Backend (API)
