@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [1.5.1] - 02-12-2026
 
 ### Improvements and bug fixes
 
@@ -332,6 +332,7 @@
 
 ## [1.0.0] - 02-06-2025
 
+[1.5.1]: https://github.com/NirKli/WattBot/compare/v1.5.0...v1.5.1
 [1.5.0]: https://github.com/NirKli/WattBot/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/NirKli/WattBot/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/NirKli/WattBot/compare/v1.2.3...v1.3.0
