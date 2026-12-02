@@ -1,5 +1,12 @@
 # Changelog
 
+## [Unreleased]
+
+### Improvements and bug fixes
+
+#### Build, Dependencies, GitHub Actions
+
+
 ## [1.5.0] - 02-12-2026
 
 ### Features
