@@ -5,7 +5,7 @@ services:
     ports:
       - "8000:8000"
     environment:
-      MONGODB_URL: "host.docker.internal:27017"
+      MONGODB_URL: "mongo:27017"
 
   wattbot-ui:
     image: nirkli/wattbot-ui:latest
