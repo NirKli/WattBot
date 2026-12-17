@@ -13,6 +13,14 @@
 - build(deps): bump pypdf from `7.2.0` to `7.4.1`
 - build(deps): bump ultralytics from `8.4.225` to `8.4.244` (model export only)
 - build(deps): bump onnxslim from `0.1.99` to `0.1.100` (model export only)
+- build(deps): bump vite from `8.4.1` to `8.4.4` in `/frontend`
+- build(deps): bump axios from `1.21.1` to `1.22.0` in `/frontend`
+- build(deps): bump eslint from `10.16.0` to `10.17.0` in `/frontend`
+- build(deps): bump typescript-eslint from `8.74.0` to `8.76.0` in `/frontend`
+- build(deps): bump @vitejs/plugin-react from `6.3.0` to `6.3.1` in `/frontend`
+- build(deps): bump @types/react from `19.3.3` to `19.3.4` in `/frontend`
+- build(deps): bump transitive `rolldown` from `1.3.4` to `1.5.1` in `/frontend`
+- build(deps): bump transitive `semver` from `6.3.1` to `6.3.2` in `/frontend` (fixes GHSA-rfgr-cjwv-66j6)
 
 
 ## [1.5.1] - 02-12-2026
