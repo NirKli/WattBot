@@ -6,6 +6,14 @@
 
 #### Build, Dependencies, GitHub Actions
 
+- build(deps): bump fastapi from `0.165.0` to `0.168.1`
+- build(deps): bump uvicorn from `0.55.0` to `0.58.0`
+- build(deps): bump pymongo from `4.20.2` to `4.20.3`
+- build(deps): bump python-multipart from `0.0.34` to `0.0.36`
+- build(deps): bump pypdf from `7.2.0` to `7.4.1`
+- build(deps): bump ultralytics from `8.4.225` to `8.4.244` (model export only)
+- build(deps): bump onnxslim from `0.1.99` to `0.1.100` (model export only)
+
 
 ## [1.5.1] - 02-12-2026
 

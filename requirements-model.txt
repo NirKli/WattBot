@@ -5,8 +5,8 @@
 torch==2.15.0+cpu
 torchvision==0.29.2+cpu
 
-ultralytics==8.4.225
+ultralytics==8.4.244
 onnx==1.23.2
-onnxslim==0.1.99
+onnxslim==0.1.100
 onnxruntime==1.32.0
 albumentations==2.0.8
