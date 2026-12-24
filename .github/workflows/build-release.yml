@@ -50,6 +50,8 @@ jobs:
           tags: |
             ${{ env.BACKEND_IMAGE }}:${{ needs.strip-version.outputs.version }}
             ${{ env.BACKEND_IMAGE }}:latest
+          labels: |
+            org.opencontainers.image.version=v${{ needs.strip-version.outputs.version }}
           cache-from: type=gha,scope=backend
           cache-to: type=gha,mode=max,scope=backend
 
@@ -82,5 +84,7 @@ jobs:
           tags: |
             ${{ env.FRONTEND_IMAGE }}:${{ needs.strip-version.outputs.version }}
             ${{ env.FRONTEND_IMAGE }}:latest
+          labels: |
+            org.opencontainers.image.version=v${{ needs.strip-version.outputs.version }}
           cache-from: type=gha,scope=frontend
           cache-to: type=gha,mode=max,scope=frontend
