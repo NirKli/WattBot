@@ -1,4 +1,5 @@
-from datetime import datetime
+from datetime import date, datetime, timedelta
+from decimal import Decimal, ROUND_HALF_UP
 
 import pymongo
 from bson.objectid import ObjectId
@@ -16,7 +17,8 @@ def save_monthly_consumption_to_db(monthly_consumption):
         "modified_date": monthly_consumption.modified_date,
         "date": monthly_consumption.date,
         "total_kwh_consumed": monthly_consumption.total_kwh_consumed,
-        "price": calculate_price_from_current_consumption_from_last_month(monthly_consumption.total_kwh_consumed),
+        "price": calculate_price_from_current_consumption_from_last_month(monthly_consumption.total_kwh_consumed,
+                                                                          monthly_consumption.date),
         "original_file": monthly_consumption.original_file,
         "file_name": monthly_consumption.file_name,
         "label_file": monthly_consumption.label_file,
@@ -146,7 +148,8 @@ def delete_monthly_consumption_from_db(monthly_consumption_id: str):
         raise NoObjectHasFoundException()
 
 
-def calculate_price_from_current_consumption_from_last_month(current_total_kwh_consumed: float) -> float:
+def calculate_price_from_current_consumption_from_last_month(current_total_kwh_consumed: float,
+                                                             reading_date: datetime) -> float:
     settings = get_setting_from_db()
     if not settings.calculate_price:
         return 0.0
@@ -154,12 +157,8 @@ def calculate_price_from_current_consumption_from_last_month(current_total_kwh_c
     db = get_db()
 
     last_month_doc = db["monthly_consumptions"].find_one(sort=[("date", pymongo.DESCENDING)])
-    price_doc = db["electricity-prices"].find_one(sort=[("date", pymongo.DESCENDING)])
-
-    if not price_doc:
-        raise NoObjectHasFoundException("No electricity price found")
-
-    price_per_kwh = price_doc["price"]
+    previous_date = None
+    kwh_diff = current_total_kwh_consumed
 
     if last_month_doc is not None:
         if last_month_doc["total_kwh_consumed"] == current_total_kwh_consumed:
@@ -168,11 +167,10 @@ def calculate_price_from_current_consumption_from_last_month(current_total_kwh_c
         if last_month_doc["total_kwh_consumed"] > current_total_kwh_consumed:
             # Almost certainly a misread; saved with a warning so the user can correct it.
             return 0.0
-        kwh_diff = current_total_kwh_consumed - last_month_doc["total_kwh_consumed"]
-    else:
-        kwh_diff = current_total_kwh_consumed
+        previous_date = last_month_doc["date"]
+        kwh_diff = _kwh_between(last_month_doc["total_kwh_consumed"], current_total_kwh_consumed)
 
-    return round(kwh_diff * price_per_kwh, 2)
+    return _cost_for_period(db, kwh_diff, previous_date, reading_date)
 
 
 def calculate_price_for_custom_date(selected_date: datetime, total_kwh: float) -> float:
@@ -186,15 +184,39 @@ def calculate_price_for_custom_date(selected_date: datetime, total_kwh: float) -
         sort=[("date", pymongo.DESCENDING)]
     )
 
-    price_doc = db["electricity-prices"].find_one(
-        {"date": {"$lte": selected_date.strftime('%Y/%m/%d')}},
-        sort=[("date", pymongo.DESCENDING)]
-    )
-
-    if not price_doc:
-        raise NoObjectHasFoundException("No price found for the selected date")
-
     previous_kwh = previous_consumption["total_kwh_consumed"] if previous_consumption else 0
-    delta_kwh = total_kwh - previous_kwh
+    previous_date = previous_consumption["date"] if previous_consumption else None
 
-    return round(delta_kwh * price_doc["price"], 2)
+    return _cost_for_period(db, _kwh_between(previous_kwh, total_kwh), previous_date, selected_date)
+
+
+def _kwh_between(previous_total: float, current_total: float) -> Decimal:
+    return Decimal(str(current_total)) - Decimal(str(previous_total))
+
+
+def _cost_for_period(db, kwh: Decimal | float, previous_date: datetime | None, reading_date: datetime) -> float:
+    """Cost of the usage between two readings, at the tariffs in effect during that period.
+
+    The period is the days after the previous reading up to and including the reading day. When a tariff
+    changes within it, the usage is split between the tariffs by number of days, because the meter total
+    on the day of the change isn't known.
+    """
+    tariffs = sorted((date.fromisoformat(doc["date"][:10]), Decimal(str(doc["price"])))
+                     for doc in db["electricity-prices"].find())
+    last_day = reading_date.date()
+    if not any(effective <= last_day for effective, _ in tariffs):
+        raise NoObjectHasFoundException("No electricity price found for the reading date")
+
+    first_day = previous_date.date() + timedelta(days=1) if previous_date else last_day
+    first_day = min(first_day, last_day)  # two readings on the same day
+    total_days = (last_day - first_day).days + 1
+
+    weighted_price = Decimal(0)
+    for i, (effective, price) in enumerate(tariffs):
+        # Days before the first known tariff are charged at that tariff.
+        start = first_day if i == 0 else max(first_day, effective)
+        end = last_day if i + 1 == len(tariffs) else min(last_day, tariffs[i + 1][0] - timedelta(days=1))
+        weighted_price += price * max((end - start).days + 1, 0)
+
+    cost = Decimal(str(kwh)) * weighted_price / total_days
+    return float(cost.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))

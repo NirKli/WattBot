@@ -84,6 +84,7 @@ def test_updates_existing_monthly_consumption_in_db(mock_get_db, mock_settings_g
     }
 
     mock_collection = mock_get_db.return_value["monthly_consumptions"]
+    mock_collection.find.return_value = [{"price": 0.5, "date": "2025-01-01"}]
     mock_collection.find_one.return_value = {
         "_id": ObjectId(),
         "modified_date": datetime.now(),
@@ -126,6 +127,7 @@ def test_raises_exception_when_updating_nonexistent_monthly_consumption(mock_get
     }
 
     mock_collection = mock_get_db.return_value["monthly_consumptions"]
+    mock_collection.find.return_value = [{"price": 0.5, "date": "2025-01-01"}]
     mock_collection.find_one.return_value = {
         "_id": ObjectId("682d6f4ef62c1c14eae9f015"),
         "modified_date": datetime.now(),
@@ -252,17 +254,17 @@ def test_calculate_price_from_last_month_with_previous_consumption(mock_mc_get_d
     }
 
     mock_monthly_collection = MagicMock()
-    mock_monthly_collection.find_one.return_value = {"total_kwh_consumed": 100}
+    mock_monthly_collection.find_one.return_value = {"total_kwh_consumed": 100, "date": datetime(2026, 1, 1)}
 
     mock_price_collection = MagicMock()
-    mock_price_collection.find_one.return_value = {"price": 0.5}
+    mock_price_collection.find.return_value = [{"price": 0.5, "date": "2025-01-01"}]
 
     mock_mc_get_db.return_value.__getitem__.side_effect = lambda name: {
         "monthly_consumptions": mock_monthly_collection,
         "electricity-prices": mock_price_collection
     }[name]
 
-    result = calculate_price_from_current_consumption_from_last_month(120)
+    result = calculate_price_from_current_consumption_from_last_month(120, datetime(2026, 2, 1))
     assert result == 10.0
 
 
@@ -284,7 +286,7 @@ def test_calculate_price_from_last_month_without_previous_consumption(mock_mc_ge
     mock_monthly_collection.find_one.return_value = None
 
     mock_price_collection = MagicMock()
-    mock_price_collection.find_one.return_value = {"price": 0.5}
+    mock_price_collection.find.return_value = [{"price": 0.5, "date": "2025-01-01"}]
 
     def get_collection(name):
         if name == "monthly_consumptions":
@@ -295,7 +297,7 @@ def test_calculate_price_from_last_month_without_previous_consumption(mock_mc_ge
 
     mock_mc_get_db.return_value.__getitem__.side_effect = get_collection
 
-    result = calculate_price_from_current_consumption_from_last_month(80)
+    result = calculate_price_from_current_consumption_from_last_month(80, datetime(2026, 2, 1))
     assert result == 40.0
 
 
@@ -313,11 +315,11 @@ def test_calculate_price_raises_when_no_price_set(mock_mc_get_db, mock_settings_
         "updated_at": datetime.now()
     }
 
-    mock_mc_get_db.return_value["monthly_consumptions"].find.return_value.sort.return_value.limit.return_value = []
-    mock_mc_get_db.return_value["electricity-prices"].find_one.return_value = None
+    mock_mc_get_db.return_value["monthly_consumptions"].find_one.return_value = None
+    mock_mc_get_db.return_value["electricity-prices"].find.return_value = []
 
     with pytest.raises(NoObjectHasFoundException):
-        calculate_price_from_current_consumption_from_last_month(50)
+        calculate_price_from_current_consumption_from_last_month(50, datetime(2026, 2, 1))
 
 
 def _price_db(mock_mc_get_db, mock_settings_get_db, previous_kwh):
@@ -327,8 +329,8 @@ def _price_db(mock_mc_get_db, mock_settings_get_db, previous_kwh):
         "created_at": datetime.now(), "updated_at": datetime.now()
     }
     monthly, prices = MagicMock(), MagicMock()
-    monthly.find_one.return_value = {"total_kwh_consumed": previous_kwh}
-    prices.find_one.return_value = {"price": 0.5}
+    monthly.find_one.return_value = {"total_kwh_consumed": previous_kwh, "date": datetime(2026, 1, 1)}
+    prices.find.return_value = [{"price": 0.5, "date": "2025-01-01"}]
     mock_mc_get_db.return_value.__getitem__.side_effect = lambda name: {
         "monthly_consumptions": monthly, "electricity-prices": prices}[name]
 
@@ -338,7 +340,7 @@ def _price_db(mock_mc_get_db, mock_settings_get_db, previous_kwh):
 def test_calculate_price_lower_reading_is_saved_with_zero_price(mock_mc_get_db, mock_settings_get_db):
     from backend.services.crud.crud_monthly_consumption import calculate_price_from_current_consumption_from_last_month
     _price_db(mock_mc_get_db, mock_settings_get_db, previous_kwh=100)
-    assert calculate_price_from_current_consumption_from_last_month(90) == 0.0
+    assert calculate_price_from_current_consumption_from_last_month(90, datetime(2026, 2, 1)) == 0.0
 
 
 @patch("backend.services.crud.crud_settings.get_db")
@@ -348,7 +350,7 @@ def test_calculate_price_same_reading_is_a_duplicate(mock_mc_get_db, mock_settin
     from backend.services.exception.ResultIsAlreadyExistsException import ResultIsAlreadyExistsException
     _price_db(mock_mc_get_db, mock_settings_get_db, previous_kwh=100)
     with pytest.raises(ResultIsAlreadyExistsException):
-        calculate_price_from_current_consumption_from_last_month(100)
+        calculate_price_from_current_consumption_from_last_month(100, datetime(2026, 2, 1))
 
 
 @patch("backend.services.crud.crud_monthly_consumption.get_db")

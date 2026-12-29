@@ -4,6 +4,9 @@
 
 ### Improvements and bug fixes
 
+- fix: a future electricity price no longer applies before its effective date — uploads used the newest price even if it hadn't started yet, and editing a reading used any price from the same year
+- backend: when a price changes between two readings, the cost is split between the prices by number of days
+
 #### Build, Dependencies, GitHub Actions
 
 - build(deps): bump fastapi from `0.165.0` to `0.168.1`
