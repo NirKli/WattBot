@@ -9,13 +9,17 @@
 
 #### Build, Dependencies, GitHub Actions
 
-- build(deps): bump fastapi from `0.165.0` to `0.168.1`
+- build(deps): bump fastapi from `0.165.0` to `0.170.4`
 - build(deps): bump uvicorn from `0.55.0` to `0.58.0`
 - build(deps): bump pymongo from `4.20.2` to `4.20.3`
-- build(deps): bump python-multipart from `0.0.34` to `0.0.36`
-- build(deps): bump pypdf from `7.2.0` to `7.4.1`
-- build(deps): bump ultralytics from `8.4.225` to `8.4.244` (model export only)
-- build(deps): bump onnxslim from `0.1.99` to `0.1.100` (model export only)
+- build(deps): bump python-multipart from `0.0.34` to `0.0.37`
+- build(deps): bump pypdf from `7.2.0` to `7.4.2`
+- build(deps): bump reportlab from `5.1.3` to `5.2.0`
+- build(deps): bump numpy from `2.5.5` to `2.6.0`
+- build(deps): bump ultralytics from `8.4.225` to `8.4.266` (model export only)
+- build(deps): bump onnxslim from `0.1.99` to `0.1.101` (model export only)
+- build(deps): bump onnx from `1.23.2` to `1.24.0` (model export only)
+- build(deps): bump torch from `2.15.0+cpu` to `2.16.0+cpu` (model export only)
 - build(deps): bump vite from `8.4.1` to `8.4.4` in `/frontend`
 - build(deps): bump axios from `1.21.1` to `1.22.0` in `/frontend`
 - build(deps): bump eslint from `10.16.0` to `10.17.0` in `/frontend`

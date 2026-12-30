@@ -6,7 +6,7 @@ Writes models/best.onnx (the network, run with OpenCV DNN) and models/best.json
 The Docker build runs this automatically. Run it yourself only to start the
 backend outside Docker after changing models/best.pt:
 
-    pip install -r requirements-model.txt   # Python 3.14 (onnx has no 3.15 wheel yet)
+    pip install -r requirements-model.txt   # Python 3.14 (onnxruntime has no 3.15 wheel yet)
     python scripts/export_onnx.py
 """
 
