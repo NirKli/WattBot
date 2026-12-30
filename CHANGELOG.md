@@ -20,14 +20,17 @@
 - build(deps): bump onnxslim from `0.1.99` to `0.1.101` (model export only)
 - build(deps): bump onnx from `1.23.2` to `1.24.0` (model export only)
 - build(deps): bump torch from `2.15.0+cpu` to `2.16.0+cpu` (model export only)
-- build(deps): bump vite from `8.4.1` to `8.4.4` in `/frontend`
-- build(deps): bump axios from `1.21.1` to `1.22.0` in `/frontend`
+- build(deps): bump vite from `8.4.1` to `8.4.6` in `/frontend`
+- build(deps): bump axios from `1.21.1` to `1.23.0` in `/frontend`
 - build(deps): bump eslint from `10.16.0` to `10.17.0` in `/frontend`
-- build(deps): bump typescript-eslint from `8.74.0` to `8.76.0` in `/frontend`
-- build(deps): bump @vitejs/plugin-react from `6.3.0` to `6.3.1` in `/frontend`
+- build(deps): bump typescript-eslint from `8.74.0` to `8.79.0` in `/frontend`
+- build(deps): bump @vitejs/plugin-react from `6.3.0` to `6.4.0` in `/frontend`
 - build(deps): bump @types/react from `19.3.3` to `19.3.4` in `/frontend`
-- build(deps): bump transitive `rolldown` from `1.3.4` to `1.5.1` in `/frontend`
+- build(deps): bump react-easy-crop from `6.2.5` to `6.3.0` in `/frontend`
+- build(deps): bump globals from `17.15.0` to `17.15.1` in `/frontend`
+- build(deps): bump transitive `rolldown` from `1.3.4` to `1.6.0` in `/frontend`
 - build(deps): bump transitive `semver` from `6.3.1` to `6.3.2` in `/frontend` (fixes GHSA-rfgr-cjwv-66j6)
+- build(deps): bump transitive `minimatch` from `11.0.10` to `11.0.31` in `/frontend` (fixes GHSA-p9q2-3w37-w9wr)
 
 
 ## [1.5.1] - 02-12-2026
